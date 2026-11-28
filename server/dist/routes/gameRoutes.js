@@ -1,14 +1,15 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import { validateActivePlayer } from '../middleware/gameValidation.js';
 import * as gameController from '../controllers/gameController.js';
 const router = Router();
-// Apply authMiddleware to all game routes
+// Public / optionally authenticated read routes
+router.get('/', gameController.listGames);
+router.get('/:id', optionalAuthMiddleware, gameController.getGame);
+// Mutating game routes require authentication
 router.use(authMiddleware);
 // Route declarations mapped to game controller
-router.get('/', gameController.listGames);
 router.post('/', gameController.createGame);
-router.get('/:id', gameController.getGame);
 router.post('/:id/join', gameController.joinGame);
 router.post('/:id/remove-player', gameController.removePlayer);
 router.post('/:id/start', gameController.startGame);

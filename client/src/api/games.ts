@@ -5,12 +5,12 @@ import { API_BASE } from './config';
  * List all available games
  * GET /api/games
  */
-export async function listGamesApi(sessionId: string): Promise<Response> {
-  return fetch(`${API_BASE}/games`, {
-    headers: {
-      'x-session-id': sessionId,
-    },
-  });
+export async function listGamesApi(sessionId?: string | null): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (sessionId) {
+    headers['x-session-id'] = sessionId;
+  }
+  return fetch(`${API_BASE}/games`, { headers });
 }
 
 /**
@@ -35,12 +35,12 @@ export async function createGameApi(
  * Get a specific game session
  * GET /api/games/:id
  */
-export async function getGameApi(sessionId: string, gameId: string): Promise<Response> {
-  return fetch(`${API_BASE}/games/${encodeURIComponent(gameId)}`, {
-    headers: {
-      'x-session-id': sessionId,
-    },
-  });
+export async function getGameApi(sessionId: string | null | undefined, gameId: string): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (sessionId) {
+    headers['x-session-id'] = sessionId;
+  }
+  return fetch(`${API_BASE}/games/${encodeURIComponent(gameId)}`, { headers });
 }
 
 /**

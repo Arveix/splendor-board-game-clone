@@ -9,13 +9,13 @@ import {
   updateTokensApi,
 } from '../../api';
 import { useFullscreen, useGameWebSocket, usePlayerTurnSelection } from '../../hooks';
-import type { GameSession, GameStatus, PlayerBonuses } from '../../types';
+import type { GameSession, GameStatus, PlayerBonuses, TokenType } from '../../types';
 import { GameBoard } from './GameBoard';
 import { PlayerPanel } from './PlayerPanel';
 import { AnimationOverlay, type AnimationPayload, type AnimationPayloadInput } from './Animations';
 import { isSoundMuted, setSoundMuted, playSound } from '../../utils/audio';
 import { getCardDetails, getNobleDetails } from '../../utils/cardUtils';
-import { ALL_GEMS } from '../../constants/gems';
+import { ALL_GEMS, ALL_TOKENS } from '../../constants/gems';
 
 interface GamePageProps {
   gameId: string;
@@ -41,6 +41,9 @@ export const GamePage = ({
   const [animations, setAnimations] = useState<AnimationPayload[]>([]);
   const [hiddenCardIds, setHiddenCardIds] = useState<Set<string>>(new Set());
   const [hiddenNobleIds, setHiddenNobleIds] = useState<Set<string>>(new Set());
+  const [hiddenPlayerTokens, setHiddenPlayerTokens] = useState<
+    Record<string, Partial<Record<TokenType, number>>>
+  >({});
   const [leaving, setLeaving] = useState<boolean>(false);
   const [isEndingTurn, setIsEndingTurn] = useState<boolean>(false);
   const [isRematching, setIsRematching] = useState<boolean>(false);
@@ -102,6 +105,20 @@ export const GamePage = ({
         const el = document.querySelector(`[data-noble-id="${anim.nobleId}"]`);
         if (el) {
           (el as HTMLElement).style.visibility = '';
+        }
+      } else if (anim.type === 'token') {
+        if (anim.targetPlayerId && anim.gem && anim.count) {
+          setHiddenPlayerTokens((prev) => {
+            const playerMap = { ...(prev[anim.targetPlayerId!] || {}) };
+            const currHidden = playerMap[anim.gem!] || 0;
+            const remaining = Math.max(0, currHidden - anim.count!);
+            if (remaining === 0) {
+              delete playerMap[anim.gem!];
+            } else {
+              playerMap[anim.gem!] = remaining;
+            }
+            return { ...prev, [anim.targetPlayerId!]: playerMap };
+          });
         }
       }
     }
@@ -220,7 +237,8 @@ export const GamePage = ({
     tier: 1 | 2 | 3,
     fromEl: Element,
     toEl: Element,
-    isFaceDown = false
+    isFaceDown = false,
+    pauseMs = 0
   ): Promise<void> => {
     return new Promise<void>((resolve) => {
       const fromRect = fromEl.getBoundingClientRect();
@@ -231,12 +249,27 @@ export const GamePage = ({
       let targetWidth = toRect.width;
       let targetHeight = toRect.height;
 
-      // If target element is wider than standard card proportions (e.g. multi-column tray),
+      // If target element is wider than standard card proportions (e.g. multi-column tray or player panel),
       // clamp width so the flying card maintains correct single-card dimensions
       if (targetHeight > 0 && (targetWidth > targetHeight || targetWidth / targetHeight > 0.85)) {
-        targetWidth = targetHeight * CARD_ASPECT;
+        targetWidth = Math.min(110, targetHeight * CARD_ASPECT);
       } else if (targetWidth > 0 && targetHeight === 0) {
         targetHeight = targetWidth / CARD_ASPECT;
+      }
+      if (targetWidth <= 0 || targetHeight <= 0) {
+        targetWidth = fromRect.width || 120;
+        targetHeight = fromRect.height || 166;
+      }
+
+      // If flying to a player panel, center the card within the panel so it displays prominently
+      let toX = toRect.left;
+      let toY = toRect.top;
+      if (toEl.hasAttribute('data-player-panel') || toEl.hasAttribute('data-current-user-panel')) {
+        toX = toRect.left + Math.max(0, (toRect.width - targetWidth) / 2);
+        toY = toRect.top + Math.max(0, (toRect.height - targetHeight) / 2);
+        if (toEl.hasAttribute('data-current-user-panel')) {
+          toY = toRect.top + Math.min(220, Math.max(60, (toRect.height - targetHeight) / 2));
+        }
       }
 
       // Immediately hide the card element from its origin (or destination if replenishing)
@@ -254,7 +287,7 @@ export const GamePage = ({
         setHiddenCardIds((prev) => new Set(prev).add(cardId));
       }
 
-      const safetyTimer = setTimeout(resolve, 600);
+      const safetyTimer = setTimeout(resolve, 400 + pauseMs + 400);
 
       addAnimation(
         {
@@ -262,6 +295,7 @@ export const GamePage = ({
           cardId,
           tier,
           isFaceDown,
+          pauseMs,
           from: {
             x: fromRect.left,
             y: fromRect.top,
@@ -269,8 +303,8 @@ export const GamePage = ({
             height: fromRect.height || 166,
           },
           to: {
-            x: toRect.left,
-            y: toRect.top,
+            x: toX,
+            y: toY,
             width: targetWidth || fromRect.width || 120,
             height: targetHeight || fromRect.height || 166,
           },
@@ -322,6 +356,73 @@ export const GamePage = ({
     });
   };
 
+  const animateTokenFlight = (
+    gem: TokenType,
+    count: number,
+    fromEl: Element,
+    toEl: Element,
+    pauseMs = 800,
+    targetPlayerId?: string,
+    index = 0,
+    total = 1
+  ): Promise<void> => {
+    return new Promise<void>((resolve) => {
+      const fromRect = fromEl.getBoundingClientRect();
+      const toRect = toEl.getBoundingClientRect();
+
+      const size = 48;
+      let toX = toRect.left + Math.max(0, (toRect.width - size) / 2);
+      let toY = toRect.top + Math.max(0, (toRect.height - size) / 2);
+
+      // If flying to a player panel and there are multiple tokens, space them out side-by-side
+      if ((toEl.hasAttribute('data-player-panel') || toEl.hasAttribute('data-current-user-panel')) && total > 1) {
+        const spacing = 52;
+        const totalSpan = (total - 1) * spacing;
+        const startX = toRect.left + Math.max(0, (toRect.width - size) / 2) - totalSpan / 2;
+        toX = startX + index * spacing;
+      }
+      if (toEl.hasAttribute('data-current-user-panel')) {
+        toY = toRect.top + Math.min(220, Math.max(70, (toRect.height - size) / 2));
+      }
+
+      if (targetPlayerId) {
+        setHiddenPlayerTokens((prev) => {
+          const playerMap = { ...(prev[targetPlayerId] || {}) };
+          playerMap[gem] = (playerMap[gem] || 0) + count;
+          return { ...prev, [targetPlayerId]: playerMap };
+        });
+      }
+
+      const safetyTimer = setTimeout(resolve, 400 + pauseMs + 400);
+
+      addAnimation(
+        {
+          type: 'token',
+          gem,
+          count,
+          pauseMs,
+          targetPlayerId,
+          from: {
+            x: fromRect.left + Math.max(0, (fromRect.width - size) / 2),
+            y: fromRect.top + Math.max(0, (fromRect.height - size) / 2),
+            width: size,
+            height: size,
+          },
+          to: {
+            x: toX,
+            y: toY,
+            width: size,
+            height: size,
+          },
+        },
+        () => {
+          clearTimeout(safetyTimer);
+          resolve();
+        }
+      );
+    });
+  };
+
   const handleBuyCard = async (cardId: string) => {
     if (!isCurrentUserActive || !cardId) return;
     const details = getCardDetails(cardId);
@@ -352,9 +453,19 @@ export const GamePage = ({
       }
 
       const cardEl = document.querySelector(`[data-card-id="${cardId}"]`);
-      const targetStackEl = document.querySelector(`[data-bonus-stack="${details.bonus}"]`);
-      if (cardEl && targetStackEl) {
-        activeCardFlightPromiseRef.current = animateCardFlight(cardId, details.tier, cardEl, targetStackEl);
+      const userPanelEl =
+        document.querySelector('[data-current-user-panel="true"]') ||
+        document.querySelector(`[data-player-panel="${currentUserPlayer.id}"]`) ||
+        document.querySelector(`[data-player-panel="${currentUserPlayer.name}"]`);
+      if (cardEl && userPanelEl) {
+        activeCardFlightPromiseRef.current = animateCardFlight(
+          cardId,
+          details.tier,
+          cardEl,
+          userPanelEl,
+          false,
+          800
+        );
         playSound('cardBuy');
       }
     }
@@ -386,20 +497,28 @@ export const GamePage = ({
       });
     }
 
-    const nextSlotIdx = currentUserPlayer?.reservedCards?.length ?? 0;
-    const targetSlot =
-      document.querySelector(`[data-reserved-slot="${nextSlotIdx}"]`) ||
-      document.querySelector(`[data-reserved-slot="0"]`) ||
-      document.querySelector(`[data-reserved-tray]`);
-    if (cardEl && targetSlot) {
-      activeCardFlightPromiseRef.current = animateCardFlight(cardId, tierNum, cardEl, targetSlot, isFaceDown);
+    const userPanelEl =
+      document.querySelector('[data-current-user-panel="true"]') ||
+      document.querySelector(`[data-player-panel="${currentUserPlayer?.id}"]`) ||
+      document.querySelector(`[data-player-panel="${currentUserPlayer?.name}"]`);
+    if (cardEl && userPanelEl) {
+      activeCardFlightPromiseRef.current = animateCardFlight(
+        cardId,
+        tierNum,
+        cardEl,
+        userPanelEl,
+        isFaceDown,
+        800
+      );
       playSound('cardReserve');
     }
 
     const goldCount = game?.tokens?.gold ?? 0;
-    if (goldCount > 0) {
-      triggerTokenPulse(`[data-bank-token="gold"]`);
-      triggerTokenPulse(`[data-user-token="gold"]`);
+    if (goldCount > 0 && userPanelEl) {
+      const bankGoldEl = document.querySelector(`[data-bank-token="gold"]`);
+      if (bankGoldEl) {
+        animateTokenFlight('gold', 1, bankGoldEl, userPanelEl, 800, currentUserPlayer?.id);
+      }
       playSound('gemCollect', { isGold: true });
     }
 
@@ -432,24 +551,45 @@ export const GamePage = ({
     const tokensToTake = { ...selectedBankTokens };
     const tokensToReturn = { ...selectedUserTokens };
 
-    let playedCollect = false;
-    let hasGold = false;
-    Object.entries(tokensToTake).forEach(([gem, count]) => {
-      if (count <= 0) return;
-      triggerTokenPulse(`[data-bank-token="${gem}"]`);
-      triggerTokenPulse(`[data-user-token="${gem}"]`);
-      playedCollect = true;
-      if (gem === 'gold') hasGold = true;
+    const takeEntries = Object.entries(tokensToTake).filter(([_, count]) => count > 0);
+    const flightPromises: Promise<void>[] = [];
+
+    const userPanelEl =
+      document.querySelector('[data-current-user-panel="true"]') ||
+      document.querySelector(`[data-player-panel="${currentUserPlayer?.id}"]`) ||
+      document.querySelector(`[data-player-panel="${currentUserPlayer?.name}"]`);
+
+    takeEntries.forEach(([gem, count], idx) => {
+      const bankEl = document.querySelector(`[data-bank-token="${gem}"]`);
+      if (bankEl && userPanelEl) {
+        flightPromises.push(
+          animateTokenFlight(
+            gem as TokenType,
+            count,
+            bankEl,
+            userPanelEl,
+            800,
+            currentUserPlayer?.id,
+            idx,
+            takeEntries.length
+          )
+        );
+      }
     });
-    if (playedCollect) {
+
+    if (takeEntries.length > 0) {
+      const hasGold = takeEntries.some(([gem]) => gem === 'gold');
       playSound('gemCollect', { isGold: hasGold });
     }
 
     let playedReturn = false;
     Object.entries(tokensToReturn).forEach(([gem, count]) => {
       if (count <= 0) return;
-      triggerTokenPulse(`[data-user-token="${gem}"]`);
-      triggerTokenPulse(`[data-bank-token="${gem}"]`);
+      const userEl = document.querySelector(`[data-user-token="${gem}"]`);
+      const bankEl = document.querySelector(`[data-bank-token="${gem}"]`);
+      if (userEl && bankEl) {
+        animateTokenFlight(gem as TokenType, count, userEl, bankEl, 0);
+      }
       playedReturn = true;
     });
     if (playedReturn) {
@@ -457,6 +597,9 @@ export const GamePage = ({
     }
 
     clearSelection();
+    if (flightPromises.length > 0) {
+      activeCardFlightPromiseRef.current = Promise.all(flightPromises).then(() => {});
+    }
     await executeGameAction(() => updateTokensApi(sessionId, gameId, tokensToTake, tokensToReturn));
   };
 
@@ -668,7 +811,9 @@ export const GamePage = ({
                       r.oldCardId,
                       r.tier,
                       slotEl,
-                      otherPanelEl
+                      otherPanelEl,
+                      false,
+                      800
                     );
                     playSound(bought ? 'cardBuy' : 'cardReserve');
                   }
@@ -707,15 +852,73 @@ export const GamePage = ({
     // 3. Other players' moves (multiplayer animation when not already handled by card replenish)
     if (prev.activePlayer && prev.activePlayer.id !== currentUserPlayer?.id) {
       const otherId = prev.activePlayer.id;
-      const prevPlayer = prev.players?.find((p) => p.id === otherId);
-      const currPlayer = game.players?.find((p) => p.id === otherId);
+      const otherName = prev.activePlayer.name;
+      const prevPlayer = prev.players?.find((p) => p.id === otherId || p.name === otherName);
+      const currPlayer = game.players?.find((p) => p.id === otherId || p.name === otherName);
       if (prevPlayer && currPlayer) {
         if (replenishments.length === 0) {
+          const otherPanelEl =
+            document.querySelector(`[data-player-panel="${otherId}"]`) ||
+            document.querySelector(`[data-player-panel="${otherName}"]`);
+
           if ((currPlayer.cards?.length || 0) > (prevPlayer.cards?.length || 0)) {
+            const boughtCardId = currPlayer.cards?.find((id) => !(prevPlayer.cards || []).includes(id));
+            if (boughtCardId && otherPanelEl) {
+              const details = getCardDetails(boughtCardId);
+              if (details) {
+                animateCardFlight(boughtCardId, details.tier, otherPanelEl, otherPanelEl, false, 800);
+              }
+            }
             playSound('cardBuy');
           } else if ((currPlayer.reservedCards?.length || 0) > (prevPlayer.reservedCards?.length || 0)) {
+            let reservedTier: 1 | 2 | 3 = 1;
+            ([1, 2, 3] as const).forEach((t) => {
+              const prevDeck = prev.availableCards?.[`tier${t}`]?.length ?? 0;
+              const currDeck = game.availableCards?.[`tier${t}`]?.length ?? 0;
+              if (currDeck < prevDeck) {
+                reservedTier = t;
+              }
+            });
+            const deckEl = document.querySelector(`[data-tier="${reservedTier}"]`);
+            if (deckEl && otherPanelEl) {
+              animateCardFlight(`tier${reservedTier}-deck`, reservedTier, deckEl, otherPanelEl, true, 800);
+            }
             playSound('cardReserve');
           }
+        }
+
+        // Other player gained tokens
+        const otherPanelEl =
+          document.querySelector(`[data-player-panel="${otherId}"]`) ||
+          document.querySelector(`[data-player-panel="${otherName}"]`);
+
+        const tokensGained: { gem: TokenType; count: number }[] = [];
+        ALL_TOKENS.forEach((gem) => {
+          const prevCount = prevPlayer.tokens?.[gem] ?? 0;
+          const currCount = currPlayer.tokens?.[gem] ?? 0;
+          if (currCount > prevCount) {
+            tokensGained.push({ gem, count: currCount - prevCount });
+          }
+        });
+
+        if (tokensGained.length > 0 && otherPanelEl) {
+          tokensGained.forEach((item, idx) => {
+            const bankEl = document.querySelector(`[data-bank-token="${item.gem}"]`);
+            if (bankEl) {
+              animateTokenFlight(
+                item.gem,
+                item.count,
+                bankEl,
+                otherPanelEl,
+                800,
+                otherId,
+                idx,
+                tokensGained.length
+              );
+            }
+          });
+          const hasGold = tokensGained.some((t) => t.gem === 'gold');
+          playSound('gemCollect', { isGold: hasGold });
         }
         if ((currPlayer.nobles?.length || 0) > (prevPlayer.nobles?.length || 0)) {
           playSound('nobleVisit');
@@ -1049,6 +1252,7 @@ export const GamePage = ({
           validationContext={validationContext}
           hiddenCardIds={hiddenCardIds}
           hiddenNobleIds={hiddenNobleIds}
+          hiddenTokens={currentUserPlayer ? hiddenPlayerTokens[currentUserPlayer.id] : undefined}
           onCardClick={handleCardClick}
           onUserTokenClick={handleUserTokenClick}
           onUserTokenDecrement={handleUserTokenDecrement}
@@ -1174,6 +1378,9 @@ export const GamePage = ({
                     player={otherPlayer}
                     isCurrentUser={false}
                     isActive={isOtherPlayerActive}
+                    hiddenCardIds={hiddenCardIds}
+                    hiddenNobleIds={hiddenNobleIds}
+                    hiddenTokens={hiddenPlayerTokens[otherPlayer.id]}
                   />
                 );
               })

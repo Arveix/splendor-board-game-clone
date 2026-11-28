@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
-import { createGameApi, joinGameApi, listGamesApi } from '../api';
+import { listGamesApi } from '../api';
 import type { GameSession, UserSession } from '../types';
 import { WarningPlaque } from './WarningPlaque';
 
 interface HomePageProps {
-  session: UserSession;
-  onGameJoined: (gameId: string) => void;
+  session?: UserSession | null;
   onSessionInvalidated: () => void;
+  onRequireSession: (action: {
+    type: 'create' | 'join';
+    gameId?: string;
+    title?: string;
+    description?: string;
+  }) => void;
 }
 
 export default function HomePage({
   session,
-  onGameJoined,
   onSessionInvalidated,
+  onRequireSession,
 }: HomePageProps) {
   const [games, setGames] = useState<GameSession[]>([]);
   const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
-  const [joiningId, setJoiningId] = useState<string | null>(null);
   const [joinGameId, setJoinGameId] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +28,7 @@ export default function HomePage({
     setLoading(true);
     setError(null);
     try {
-      const res = await listGamesApi(session.sessionId);
+      const res = await listGamesApi(session?.sessionId);
 
       if (res.status === 401) {
         onSessionInvalidated();
@@ -49,57 +52,23 @@ export default function HomePage({
       fetchActiveLobbies();
     }, 0);
     return () => clearTimeout(timer);
-  }, [session.sessionId]);
+  }, [session?.sessionId]);
 
-  const handleCreateGameClick = async () => {
-    setCreating(true);
-    setError(null);
-    try {
-      const res = await createGameApi(session.sessionId, {
-        name: `${session.username}'s Guild`,
-        maxPlayers: 4,
-      });
-
-      if (res.status === 401) {
-        onSessionInvalidated();
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`Server failed to initialize game session (${res.status})`);
-      }
-
-      const newGame: GameSession = await res.json();
-      onGameJoined(newGame.id);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error creating game session');
-    } finally {
-      setCreating(false);
-    }
+  const handleCreateGameClick = () => {
+    onRequireSession({
+      type: 'create',
+      title: 'Create Guild',
+      description: 'Enter your merchant name to establish a new Guild.',
+    });
   };
 
-  const handleJoinLobby = async (gameId: string) => {
-    setJoiningId(gameId);
-    setError(null);
-    try {
-      const res = await joinGameApi(session.sessionId, gameId);
-
-      if (res.status === 401) {
-        onSessionInvalidated();
-        return;
-      }
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `Failed to join lobby (${res.status})`);
-      }
-
-      onGameJoined(gameId);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error joining lobby');
-    } finally {
-      setJoiningId(null);
-    }
+  const handleJoinLobby = (gameId: string) => {
+    onRequireSession({
+      type: 'join',
+      gameId,
+      title: 'Join Guild',
+      description: 'Enter your merchant name to enter this Guild.',
+    });
   };
 
   const handleJoinByIdSubmit = (e: React.SubmitEvent) => {
@@ -111,13 +80,13 @@ export default function HomePage({
 
   return (
     <div className="w-full max-w-4xl mx-auto flex-1 flex flex-col gap-7 sm:gap-8 p-4 sm:p-6 overflow-y-auto font-garamond">
-      {/* Page Title & User Welcome */}
+      {/* Page Title & Guildhall Intro */}
       <div className="text-left px-1 flex flex-col">
         <h2 className="text-[24px] font-semibold uppercase tracking-wider text-[#B8923A] font-cinzel leading-none">
           Merchant Guildhall
         </h2>
         <p className="text-[15px] font-normal text-[#B9AE96]/75 font-garamond leading-none mt-1">
-          Welcome, <strong className="text-[#F3E9D2]/90 font-medium">{session.username}</strong>. Ready to trade?
+          Establish a new guild or join an active trading session below.
         </p>
       </div>
 
@@ -168,10 +137,9 @@ export default function HomePage({
             <button
               type="button"
               onClick={handleCreateGameClick}
-              disabled={creating}
               className="px-5 py-2.5 rounded-lg btn-brass-primary shadow-md cursor-pointer whitespace-nowrap"
             >
-              {creating ? 'Creating...' : 'Create Game'}
+              Create Game
             </button>
           </div>
         </div>
@@ -234,14 +202,11 @@ export default function HomePage({
             {games.map((game, index) => {
               const isActive = game.status === 'active';
               const isFull = game.playerCount >= game.maxPlayers;
-              const isJoining = joiningId === game.id;
-              const isDisabled = isActive || isFull || isJoining;
+              const isDisabled = isActive || isFull;
 
               let buttonText = 'Join';
               let tooltip = '';
-              if (isJoining) {
-                buttonText = 'Joining...';
-              } else if (isActive) {
+              if (isActive) {
                 buttonText = 'Active';
                 tooltip = 'Cannot join active games.';
               } else if (isFull) {

@@ -35,6 +35,7 @@ export const CardBonusStacks = ({
             return (
               <div
                 key={gemKey}
+                data-bonus-stack={gemKey}
                 className="w-full aspect-[180/250] rounded-lg border border-dashed border-[#B8923A]/30 bg-[#120A05]/30 flex flex-col items-center justify-center p-1 text-center"
                 title={`0 ${config.name} bonus cards`}
               >

@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
-import { getCurrentSessionApi, getGameApi, removePlayerApi } from './api';
+import {
+  createGameApi,
+  createSessionApi,
+  getCurrentSessionApi,
+  getGameApi,
+  joinGameApi,
+  removePlayerApi,
+} from './api';
 import { GamePage } from './components/GamePage';
 import HomePage from './components/HomePage';
 import LobbyPage from './components/LobbyPage';
-import UsernameGate from './components/UsernameGate';
+import UsernameModal from './components/UsernameModal';
 import type { GameStatus, UserSession } from './types';
 import {
   clearStoredSession,
@@ -29,6 +36,12 @@ export default function App() {
   const [urlGameId, setUrlGameId] = useState<string | null>(getGameIdFromUrl());
   const [gameStatus, setGameStatus] = useState<GameStatus>('waiting');
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{
+    type: 'create' | 'join';
+    gameId?: string;
+    title?: string;
+    description?: string;
+  } | null>(null);
 
   const handleSessionInvalidated = () => {
     clearStoredSession();
@@ -50,6 +63,37 @@ export default function App() {
     setUrlGameId(null);
     setGameStatus('waiting');
   };
+
+  // If user accesses a direct game URL without a session, prompt them for a username to join
+  useEffect(() => {
+    if (session?.sessionId || !urlGameId) return;
+
+    setPendingAction({
+      type: 'join',
+      gameId: urlGameId,
+      title: 'Join Guild',
+      description: 'Enter your merchant name to enter this trading session.',
+    });
+  }, [session?.sessionId, urlGameId]);
+
+  // If user has a session and lands on a direct game URL that they aren't already in, join it
+  useEffect(() => {
+    if (!session?.sessionId || session.currentGameSessionId || !urlGameId) return;
+
+    joinGameApi(session.sessionId, urlGameId)
+      .then(async (res) => {
+        if (res.ok) {
+          handleGameJoined(urlGameId, session);
+        } else {
+          setUrlGameId(null);
+          window.history.replaceState(null, '', '/');
+        }
+      })
+      .catch(() => {
+        setUrlGameId(null);
+        window.history.replaceState(null, '', '/');
+      });
+  }, [session?.sessionId, session?.currentGameSessionId, urlGameId]);
 
   // Verify session with server on initial load and handle auth verification
   useEffect(() => {
@@ -148,10 +192,11 @@ export default function App() {
     saveStoredSession(newSession);
   };
 
-  const handleGameJoined = (gameId: string) => {
-    if (!session) return;
+  const handleGameJoined = (gameId: string, activeSession?: UserSession | null) => {
+    const current = activeSession || session;
+    if (!current) return;
     const updatedSession: UserSession = {
-      ...session,
+      ...current,
       currentGameSessionId: gameId,
     };
     setSession(updatedSession);
@@ -160,6 +205,56 @@ export default function App() {
     // Base URL followed directly by game session ID without any keyword
     window.history.pushState(null, '', `/${encodeURIComponent(gameId)}`);
     setUrlGameId(gameId);
+  };
+
+  const handleModalSubmit = async (username: string): Promise<{ success: boolean; error?: string }> => {
+    const action = pendingAction;
+    if (!action) return { success: true };
+
+    try {
+      const newSession = await createSessionApi(username);
+      handleSessionInitialized(newSession);
+
+      if (action.type === 'create') {
+        const res = await createGameApi(newSession.sessionId, {
+          name: `${newSession.username}'s Guild`,
+          maxPlayers: 4,
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          return { success: false, error: errData.error || 'Failed to create game session' };
+        }
+        const newGame = await res.json();
+        setPendingAction(null);
+        handleGameJoined(newGame.id, newSession);
+        return { success: true };
+      }
+
+      if (action.type === 'join' && action.gameId) {
+        const res = await joinGameApi(newSession.sessionId, action.gameId);
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          return { success: false, error: errData.error || 'Failed to join game session' };
+        }
+        setPendingAction(null);
+        handleGameJoined(action.gameId, newSession);
+        return { success: true };
+      }
+
+      setPendingAction(null);
+      return { success: true };
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      return { success: false, error: errObj?.message || 'Server connection error' };
+    }
+  };
+
+  const handleModalClose = () => {
+    setPendingAction(null);
+    if (urlGameId && !session) {
+      setUrlGameId(null);
+      window.history.replaceState(null, '', '/');
+    }
   };
 
   const handleLeaveGame = async () => {
@@ -190,18 +285,12 @@ export default function App() {
     setUrlGameId(null);
   };
 
-  // MANDATORY USERNAME GATE: Prompt user for username if no session initialized
-  // User cannot access any part of the site without setting a username first
-  if (!session) {
-    return <UsernameGate onSessionInitialized={handleSessionInitialized} />;
-  }
-
-  const activeGameId = session.currentGameSessionId || urlGameId;
-  const isInGame = Boolean(session.currentGameSessionId);
-  const isGameActive = isInGame && Boolean(activeGameId) && (gameStatus === 'active' || gameStatus === 'completed');
+  const activeGameId = session?.currentGameSessionId || urlGameId;
+  const isInGame = Boolean(session?.currentGameSessionId);
+  const isGameActive = Boolean(session) && isInGame && Boolean(activeGameId) && (gameStatus === 'active' || gameStatus === 'completed');
 
   // When game is active or completed, dedicate the entire screen to the game board (no header/footer website chrome)
-  if (isGameActive && activeGameId) {
+  if (isGameActive && activeGameId && session) {
     return (
       <main className="w-full min-h-[100dvh] text-[#F3E9D2] flex flex-col font-garamond">
         <GamePage
@@ -228,65 +317,56 @@ export default function App() {
             </h1>
           </div>
 
-          {/* Right Header Navigation & Session Dropdown */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setIsUserMenuOpen((prev) => !prev)}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg splendor-panel hover:brightness-110 transition-all cursor-pointer"
-            >
-              <span className="text-[18px] font-medium text-[#F3E9D2] font-garamond">
-                {session.username}
-              </span>
-              <svg
-                className={`w-3.5 h-3.5 text-[#B9AE96] transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
+          {/* Right Header Navigation & Session Dropdown: ONLY visible when inside a game/lobby */}
+          {isInGame && session && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsUserMenuOpen((prev) => !prev)}
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg splendor-panel hover:brightness-110 transition-all cursor-pointer"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
+                <span className="text-[18px] font-medium text-[#F3E9D2] font-garamond">
+                  {session.username}
+                </span>
+                <svg
+                  className={`w-3.5 h-3.5 text-[#B9AE96] transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
 
-            {/* User Dropdown Menu */}
-            {isUserMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setIsUserMenuOpen(false)}
-                />
-                <div className="absolute right-0 mt-2 w-48 py-1.5 rounded-lg splendor-panel z-50 flex flex-col font-garamond">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      // Placeholder for future change username feature
-                      setIsUserMenuOpen(false);
-                    }}
-                    className="w-full px-4 py-2 text-left text-[14px] font-semibold text-[#F3E9D2] hover:bg-white/5 transition-colors cursor-pointer flex items-center justify-between"
-                  >
-                    <span>Change Username</span>
-                  </button>
-                  <div className="h-[1px] bg-[#B8923A]/30 my-1 mx-2" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsUserMenuOpen(false);
-                      handleSessionInvalidated();
-                    }}
-                    className="w-full px-4 py-2 text-left text-[14px] font-semibold text-[#F0707F] hover:bg-white/5 transition-colors cursor-pointer flex items-center justify-between"
-                  >
-                    <span>Log out</span>
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+              {/* User Dropdown Menu */}
+              {isUserMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setIsUserMenuOpen(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-48 py-1.5 rounded-lg splendor-panel z-50 flex flex-col font-garamond">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        handleLeaveGame();
+                      }}
+                      className="w-full px-4 py-2 text-left text-[14px] font-semibold text-[#F0707F] hover:bg-white/5 transition-colors cursor-pointer flex items-center justify-between"
+                    >
+                      <span>Leave Room</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
       {/* Main View: Render GamePage if active or completed; LobbyPage if in waiting lobby; HomePage otherwise */}
-      {isInGame && activeGameId ? (
+      {session && isInGame && activeGameId ? (
         gameStatus === 'active' || gameStatus === 'completed' ? (
           <GamePage
             gameId={activeGameId}
@@ -309,10 +389,21 @@ export default function App() {
       ) : (
         <HomePage
           session={session}
-          onGameJoined={handleGameJoined}
           onSessionInvalidated={handleSessionInvalidated}
+          onRequireSession={(action) => setPendingAction(action)}
         />
       )}
+
+      {/* Username Gate Modal - Prompted when joining or creating a room as a guest */}
+      <UsernameModal
+        isOpen={Boolean(pendingAction)}
+        initialUsername={session?.username || ''}
+        title={pendingAction?.title}
+        description={pendingAction?.description}
+        submitLabel={pendingAction?.type === 'create' ? 'Create Guild' : 'Enter Guild'}
+        onClose={handleModalClose}
+        onSubmit={handleModalSubmit}
+      />
 
       {/* Footer: #120A05 with gold line */}
       <footer className="w-full bg-[#120A05] border-t border-[#B8923A] py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-xs text-[#B9AE96] font-garamond italic shrink-0">

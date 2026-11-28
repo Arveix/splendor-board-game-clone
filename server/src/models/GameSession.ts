@@ -73,6 +73,10 @@ export class GameSession {
     if (this.players.length >= this.maxPlayers) {
       return { success: false, error: 'Game session is full' };
     }
+    // Check if name is already taken in this room by another player
+    if (this.players.some((p) => p.id !== player.id && p.name.toLowerCase() === player.name.toLowerCase())) {
+      return { success: false, error: `The name "${player.name}" is already taken in this room. Please choose another name.` };
+    }
     if (!this.players.some((p) => p.id === player.id)) {
       this.players.push(player);
     }

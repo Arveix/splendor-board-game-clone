@@ -89,7 +89,8 @@ export function joinGame(req: AuthenticatedRequest, res: Response): void {
   const result = game.addPlayer(newPlayer);
 
   if (!result.success) {
-    res.status(400).json({ error: result.error });
+    const isConflict = result.error?.includes('already taken');
+    res.status(isConflict ? 409 : 400).json({ error: result.error });
     return;
   }
 

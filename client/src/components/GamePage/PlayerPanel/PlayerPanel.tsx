@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ALL_TOKENS, GEM_CONFIG } from '../../../constants/gems';
 import { GemToken } from '../../Gems';
 import type { Player, TokenType } from '../../../types';
 import { CardBonusStacks } from './CardBonusStacks';
 import { DevelopmentCard, NobleCard } from '../Cards';
 import { validateAction, type ValidationContext } from '../../../utils/validation';
+import { getCardDetails } from '../../../utils/cardUtils';
 
 export interface PlayerPanelProps {
   player: Player | null | undefined;
@@ -25,6 +26,7 @@ export interface PlayerPanelProps {
   validationContext?: ValidationContext;
   hiddenCardIds?: Set<string>;
   hiddenNobleIds?: Set<string>;
+  hiddenTokens?: Partial<Record<TokenType, number>>;
   onCardClick?: (cardId: string) => void;
   onUserTokenClick?: (tokenKey: TokenType) => void;
   onUserTokenDecrement?: (tokenKey: TokenType) => void;
@@ -45,20 +47,54 @@ export const PlayerPanel = ({
   validationContext,
   hiddenCardIds,
   hiddenNobleIds,
+  hiddenTokens,
   onCardClick,
   onUserTokenClick,
   onUserTokenDecrement,
 }: PlayerPanelProps) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const isCollapsed = isCurrentUser ? false : !isExpanded;
-  const displayScore = score ?? player?.score ?? 0;
+
+  const visibleOwnedCards = useMemo(
+    () => (player?.cards || []).filter((id) => !hiddenCardIds?.has(id)),
+    [player?.cards, hiddenCardIds]
+  );
+  const visibleReservedCards = useMemo(
+    () => (player?.reservedCards || []).filter((id) => !hiddenCardIds?.has(id)),
+    [player?.reservedCards, hiddenCardIds]
+  );
+  const visibleBonuses = useMemo(() => {
+    const b = { ...(player?.bonuses || { diamond: 0, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 }) };
+    (player?.cards || []).forEach((id) => {
+      if (hiddenCardIds?.has(id)) {
+        const details = getCardDetails(id);
+        if (details?.bonus && b[details.bonus] > 0) {
+          b[details.bonus] -= 1;
+        }
+      }
+    });
+    return b;
+  }, [player?.bonuses, player?.cards, hiddenCardIds]);
+
+  const displayScore = useMemo(() => {
+    let s = score ?? player?.score ?? 0;
+    (player?.cards || []).forEach((id) => {
+      if (hiddenCardIds?.has(id)) {
+        const details = getCardDetails(id);
+        if (details?.points) {
+          s -= details.points;
+        }
+      }
+    });
+    return Math.max(0, s);
+  }, [score, player?.score, player?.cards, hiddenCardIds]);
+
   const userTokens = player?.tokens;
-  const ownedCards = player?.cards || [];
-  const reservedCards = player?.reservedCards || [];
 
   return (
     <div
       data-player-panel={player?.id || player?.name || 'player'}
+      data-current-user-panel={isCurrentUser ? 'true' : undefined}
       className={`flex flex-col splendor-panel rounded-lg relative transition-all duration-300 ease-in-out ${isActive
         ? 'border-2 border-[#B8923A] shadow-[0_0_14px_rgba(184,146,58,0.35)]'
         : 'border-2 border-transparent'
@@ -154,7 +190,10 @@ export const PlayerPanel = ({
             }>
               {ALL_TOKENS.map((tokenKey) => {
                 const config = GEM_CONFIG[tokenKey];
-                const count = userTokens?.[tokenKey] ?? 0;
+                const count = Math.max(
+                  0,
+                  (userTokens?.[tokenKey] ?? 0) - (hiddenTokens?.[tokenKey] ?? 0)
+                );
                 const userSelectedCount = selectedUserTokens[tokenKey] ?? 0;
                 const isUserSelected = userSelectedCount > 0;
                 const tokenValidation = validationContext
@@ -235,7 +274,7 @@ export const PlayerPanel = ({
           </div>
 
           {/* Row 3: Owned Cards stacked by bonus gem type */}
-          <CardBonusStacks cardIds={ownedCards} bonuses={player?.bonuses} />
+          <CardBonusStacks cardIds={visibleOwnedCards} bonuses={visibleBonuses} />
 
           {/* Row 3B: Nobles invited by player (displayed separately from stacked development cards) */}
           {player?.nobles && player.nobles.length > 0 && (
@@ -272,7 +311,7 @@ export const PlayerPanel = ({
                     Reserved Cards
                   </span>
                   <span className="text-xs font-garamond font-semibold text-[#B9AE96]">
-                    ({reservedCards.length}/3)
+                    ({visibleReservedCards.length}/3)
                   </span>
                 </div>
                 <div
@@ -281,7 +320,7 @@ export const PlayerPanel = ({
                   style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}
                 >
                   {[0, 1, 2].map((slotIdx) => {
-                    const cardId = reservedCards[slotIdx];
+                    const cardId = visibleReservedCards[slotIdx];
                     if (cardId) {
                       const cardValidation = validationContext
                         ? validateAction({ type: 'SELECT_CARD', cardId }, validationContext)
@@ -322,7 +361,7 @@ export const PlayerPanel = ({
                   Reserved Cards
                 </span>
                 <span className="text-xs font-garamond font-semibold text-[#B9AE96]">
-                  ({reservedCards.length}/3)
+                  ({visibleReservedCards.length}/3)
                 </span>
               </div>
             )}

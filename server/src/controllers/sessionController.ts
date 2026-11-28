@@ -13,16 +13,6 @@ export function createSession(req: Request, res: Response): void {
     return;
   }
 
-  // Check for duplicate username (case-insensitive)
-  const isDuplicate = Array.from(userSessions.values()).some(
-    (s) => s.username.toLowerCase() === cleanUsername.toLowerCase()
-  );
-
-  if (isDuplicate) {
-    res.status(409).json({ error: 'Username is already taken' });
-    return;
-  }
-
   // Create new active session on the server
   const newSessionId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const newSession: UserSession = {
