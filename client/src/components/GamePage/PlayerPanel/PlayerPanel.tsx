@@ -96,7 +96,9 @@ export const PlayerPanel = ({
       data-player-panel={player?.id || player?.name || 'player'}
       data-current-user-panel={isCurrentUser ? 'true' : undefined}
       className={`flex flex-col splendor-panel rounded-lg relative transition-all duration-300 ease-in-out ${isActive
-        ? 'border-2 border-[#B8923A] shadow-[0_0_14px_rgba(184,146,58,0.35)]'
+        ? isCurrentUser
+          ? 'border-2 border-[#B8923A] active-turn-panel'
+          : 'border-2 border-[#B8923A] shadow-[0_0_14px_rgba(184,146,58,0.35)]'
         : 'border-2 border-transparent'
         } ${isCurrentUser
           ? 'landscape:col-span-3 lg:col-span-3 overflow-y-auto overflow-x-hidden max-h-full custom-scrollbar p-3 sm:p-3.5 gap-2.5'
@@ -120,6 +122,11 @@ export const PlayerPanel = ({
                 pts
               </span>
             </div>
+            {isActive && (
+              <span className="px-2 py-0.5 rounded-full bg-[#B8923A]/20 border border-[#F3D679]/65 text-[#F3D679] text-[10px] font-cinzel font-bold uppercase tracking-wider shrink-0 animate-pulse">
+                Your Turn
+              </span>
+            )}
           </div>
 
           {/* End Turn Button for current user */}
@@ -156,6 +163,11 @@ export const PlayerPanel = ({
                 pts
               </span>
             </div>
+            {isActive && (
+              <span className="px-2 py-0.5 rounded-full bg-[#B8923A]/20 border border-[#F3D679]/65 text-[#F3D679] text-[10px] font-cinzel font-bold uppercase tracking-wider shrink-0 animate-pulse">
+                Your Turn
+              </span>
+            )}
           </div>
 
           {/* Arrowhead Icon */}

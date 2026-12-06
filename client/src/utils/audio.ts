@@ -12,7 +12,8 @@ export type SoundEvent =
   | 'cardBuy'
   | 'cardReserve'
   | 'nobleVisit'
-  | 'gameWin';
+  | 'gameWin'
+  | 'yourTurn';
 
 let audioContext: AudioContext | null = null;
 
@@ -169,6 +170,47 @@ const playCardAudioFile = (prefix: 'card-place' | 'card-slide', count: number, v
   }
 };
 
+// 5. Your Turn Chime: Crisp two-note ascending Renaissance bell interval (D5 -> A5)
+const playYourTurnChime = (ctx: AudioContext, baseVolume: number) => {
+  const now = ctx.currentTime;
+  const masterGain = ctx.createGain();
+  masterGain.gain.setValueAtTime(baseVolume * 0.48, now);
+  masterGain.connect(ctx.destination);
+
+  const notes = [587.33, 880.0]; // D5 -> A5
+  notes.forEach((freq, idx) => {
+    const start = now + idx * 0.13;
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const overtoneGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.45, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+
+    overtoneGain.gain.setValueAtTime(0.0001, start);
+    overtoneGain.gain.linearRampToValueAtTime(0.12, start + 0.015);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
+
+    osc.connect(gain);
+    overtone.connect(overtoneGain);
+    gain.connect(masterGain);
+    overtoneGain.connect(masterGain);
+
+    osc.start(start);
+    overtone.start(start);
+    osc.stop(start + 0.6);
+    overtone.stop(start + 0.3);
+  });
+};
+
 /**
  * Primary dispatch function for all sound events in the game.
  */
@@ -205,6 +247,11 @@ export const playSound = (event: SoundEvent, options?: { isGold?: boolean }): vo
       case 'gameWin': {
         const ctx = getAudioContext();
         if (ctx) playVictoryFanfare(ctx, volume);
+        break;
+      }
+      case 'yourTurn': {
+        const ctx = getAudioContext();
+        if (ctx) playYourTurnChime(ctx, volume);
         break;
       }
     }

@@ -36,10 +36,15 @@ export function createGame(req: AuthenticatedRequest, res: Response): void {
   const gameName = String(name || `${userSession.username}'s Guild`).trim();
   const hostPlayer = new Player(userSession.sessionId, userSession.username);
 
+  const requestedMax = Number(maxPlayers);
+  const clampedMaxPlayers = Number.isFinite(requestedMax) && requestedMax > 0
+    ? Math.min(5, Math.max(2, requestedMax))
+    : 5;
+
   const game = new GameSession(
     gameName,
     hostPlayer,
-    Number(maxPlayers) || 4,
+    clampedMaxPlayers,
     typeof winPoints === 'number' ? winPoints : 15
   );
   games.set(game.id, game);

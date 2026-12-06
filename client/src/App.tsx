@@ -218,7 +218,7 @@ export default function App() {
       if (action.type === 'create') {
         const res = await createGameApi(newSession.sessionId, {
           name: `${newSession.username}'s Guild`,
-          maxPlayers: 4,
+          maxPlayers: 5,
         });
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));

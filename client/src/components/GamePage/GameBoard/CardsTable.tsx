@@ -35,11 +35,13 @@ export const CardsTable = ({
                 : { isValid: false };
               const isNobleSelected = selectedNoble === nobleId;
               const isNobleDisabled = !nobleValidation.isValid && !isNobleSelected;
+              const nobleSlots = Math.max(5, game.nobleTiles?.length || 5);
 
               return (
                 <div
                   key={nobleId}
-                  className="flex-1 max-w-[calc((100%-4*0.25rem)/5)] sm:max-w-[calc((100%-4*0.5rem)/5)] flex justify-center"
+                  style={{ maxWidth: `calc((100% - ${(nobleSlots - 1) * 0.5}rem) / ${nobleSlots})` }}
+                  className="flex-1 flex justify-center"
                 >
                   <NobleCard
                     nobleId={nobleId}

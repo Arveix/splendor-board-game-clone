@@ -148,6 +148,37 @@ export const GamePage = ({
         game.activePlayer.name === currentUserPlayer.name)
   );
 
+  // Attention cues (chime, banner, tab title) when it becomes the current user's turn
+  const [showYourTurnBanner, setShowYourTurnBanner] = useState(false);
+  const prevIsCurrentUserActiveRef = useRef(false);
+
+  useEffect(() => {
+    const activeNow = Boolean(game?.status === 'active' && isCurrentUserActive);
+    let bannerTimer: ReturnType<typeof setTimeout> | null = null;
+
+    if (activeNow && !prevIsCurrentUserActiveRef.current) {
+      playSound('yourTurn');
+      setShowYourTurnBanner(true);
+      bannerTimer = setTimeout(() => {
+        setShowYourTurnBanner(false);
+      }, 2200);
+    } else if (!activeNow) {
+      setShowYourTurnBanner(false);
+    }
+
+    prevIsCurrentUserActiveRef.current = activeNow;
+    return () => {
+      if (bannerTimer) clearTimeout(bannerTimer);
+    };
+  }, [isCurrentUserActive, game?.status]);
+
+  useEffect(() => {
+    document.title = isCurrentUserActive ? '★ Your Turn — Splendor' : 'Splendor';
+    return () => {
+      document.title = 'Splendor';
+    };
+  }, [isCurrentUserActive]);
+
   // Eligible nobles on board for the current user
   const eligibleNoblesCount = useMemo(() => {
     if (!game?.nobleTiles || !currentUserPlayer) return 0;
@@ -1248,6 +1279,22 @@ export const GamePage = ({
             >
               Exit to Main Menu
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Brief Non-Blocking "Your Turn" Banner */}
+      {showYourTurnBanner && (
+        <div
+          aria-live="polite"
+          className="fixed top-4 sm:top-6 left-1/2 z-[100] pointer-events-none your-turn-banner-anim"
+        >
+          <div className="splendor-panel border-2 border-[#F3D679] rounded-lg px-6 py-2.5 shadow-[0_0_28px_rgba(243,214,121,0.55),0_10px_30px_rgba(0,0,0,0.85)] flex items-center gap-3">
+            <span className="w-2 h-2 rotate-45 bg-[#F3D679] shrink-0" />
+            <span className="font-cinzel font-bold text-sm sm:text-base uppercase tracking-[0.22em] text-[#F3D679] whitespace-nowrap drop-shadow">
+              Your Turn
+            </span>
+            <span className="w-2 h-2 rotate-45 bg-[#F3D679] shrink-0" />
           </div>
         </div>
       )}

@@ -43,11 +43,11 @@ export class GameSession {
   public currentTurnDuration?: number;
   public hasTakenAction: boolean = false;
 
-  constructor(name: string, host: Player, maxPlayers: number = 4, winPoints: number = 15) {
+  constructor(name: string, host: Player, maxPlayers: number = 5, winPoints: number = 15) {
     this.id = GameSession.generateId();
     this.name = name;
     this.hostUsername = host.name;
-    this.maxPlayers = maxPlayers;
+    this.maxPlayers = Math.min(5, Math.max(2, maxPlayers));
     this.winPoints = winPoints;
     this.players = [host];
     this.status = 'waiting';
@@ -131,7 +131,8 @@ export class GameSession {
     const playerCount = this.players.length;
 
     // Standard defaults based on player count if not customized
-    const defaultGemTokens = playerCount === 2 ? 4 : playerCount === 3 ? 5 : 7;
+    const defaultGemTokens =
+      playerCount === 2 ? 4 : playerCount === 3 ? 5 : playerCount === 4 ? 7 : 9;
     const defaultGoldTokens = 5;
     const defaultNobleCount = Math.min(10, playerCount + 1);
     const defaultFaceUp = 4;
@@ -139,7 +140,7 @@ export class GameSession {
     const defaultTurnDuration = 90;
 
     this.settings = {
-      gemTokenCount: Math.min(8, Math.max(1, customSettings?.gemTokenCount ?? defaultGemTokens)),
+      gemTokenCount: Math.min(9, Math.max(1, customSettings?.gemTokenCount ?? defaultGemTokens)),
       goldTokenCount: Math.min(5, Math.max(0, customSettings?.goldTokenCount ?? defaultGoldTokens)),
       faceUpCardsCount: customSettings?.faceUpCardsCount === 3 ? 3 : defaultFaceUp,
       nobleTilesCount: Math.min(10, Math.max(1, customSettings?.nobleTilesCount ?? defaultNobleCount)),
