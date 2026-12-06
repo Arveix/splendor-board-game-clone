@@ -43,11 +43,11 @@ export class GameSession {
   public currentTurnDuration?: number;
   public hasTakenAction: boolean = false;
 
-  constructor(name: string, host: Player, maxPlayers: number = 5, winPoints: number = 15) {
+  constructor(name: string, host: Player, maxPlayers: number = 6, winPoints: number = 15) {
     this.id = GameSession.generateId();
     this.name = name;
     this.hostUsername = host.name;
-    this.maxPlayers = Math.min(5, Math.max(2, maxPlayers));
+    this.maxPlayers = Math.min(6, Math.max(2, maxPlayers));
     this.winPoints = winPoints;
     this.players = [host];
     this.status = 'waiting';
@@ -132,7 +132,7 @@ export class GameSession {
 
     // Standard defaults based on player count if not customized
     const defaultGemTokens =
-      playerCount === 2 ? 4 : playerCount === 3 ? 5 : playerCount === 4 ? 7 : 9;
+      playerCount === 2 ? 4 : playerCount === 3 ? 5 : playerCount === 4 ? 7 : playerCount === 5 ? 9 : 11;
     const defaultGoldTokens = 5;
     const defaultNobleCount = Math.min(10, playerCount + 1);
     const defaultFaceUp = 4;
@@ -140,7 +140,7 @@ export class GameSession {
     const defaultTurnDuration = 90;
 
     this.settings = {
-      gemTokenCount: Math.min(9, Math.max(1, customSettings?.gemTokenCount ?? defaultGemTokens)),
+      gemTokenCount: Math.min(11, Math.max(1, customSettings?.gemTokenCount ?? defaultGemTokens)),
       goldTokenCount: Math.min(5, Math.max(0, customSettings?.goldTokenCount ?? defaultGoldTokens)),
       faceUpCardsCount: customSettings?.faceUpCardsCount === 3 ? 3 : defaultFaceUp,
       nobleTilesCount: Math.min(10, Math.max(1, customSettings?.nobleTilesCount ?? defaultNobleCount)),
@@ -164,7 +164,7 @@ export class GameSession {
     // Revealed cards contain the face-up cards (size = faceUpCardsCount).
     // Available cards contain the remaining unrevealed deck.
     // No card is duplicated between revealedCards and availableCards.
-    const cardIds = getAllCardIdsByTier();
+    const cardIds = getAllCardIdsByTier(playerCount > 4);
     const shuffled1 = shuffleArray(cardIds.tier1);
     const shuffled2 = shuffleArray(cardIds.tier2);
     const shuffled3 = shuffleArray(cardIds.tier3);

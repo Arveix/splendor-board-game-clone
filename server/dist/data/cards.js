@@ -15,6 +15,11 @@ for (const tierStr of ['1', '2', '3']) {
     }
 }
 export const nobleMap = new Map((rawData.noble_tiles || []).map((noble) => [noble.id, noble]));
+export const baseCardIdsByTier = {
+    tier1: (rawData.development_cards['1'] || []).filter((c) => !c.imageId).map((c) => c.id),
+    tier2: (rawData.development_cards['2'] || []).filter((c) => !c.imageId).map((c) => c.id),
+    tier3: (rawData.development_cards['3'] || []).filter((c) => !c.imageId).map((c) => c.id),
+};
 export const cardIdsByTier = {
     tier1: (rawData.development_cards['1'] || []).map((c) => c.id),
     tier2: (rawData.development_cards['2'] || []).map((c) => c.id),

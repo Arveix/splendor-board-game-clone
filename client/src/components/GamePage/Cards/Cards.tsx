@@ -62,7 +62,7 @@ export const DevelopmentCard = ({
     >
       {/* Card Artwork Image: explicitly rounded to match inner border curve and clipped */}
       <img
-        src={`/assets/cards/level${details.tier}/${details.id}.jpg`}
+        src={`/assets/cards/level${details.tier}/${details.imageId || details.id}.jpg`}
         alt=""
         className="absolute inset-0 w-full h-full object-cover rounded-[6px] pointer-events-none select-none"
         style={{

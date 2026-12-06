@@ -38,8 +38,8 @@ export function createGame(req: AuthenticatedRequest, res: Response): void {
 
   const requestedMax = Number(maxPlayers);
   const clampedMaxPlayers = Number.isFinite(requestedMax) && requestedMax > 0
-    ? Math.min(5, Math.max(2, requestedMax))
-    : 5;
+    ? Math.min(6, Math.max(2, requestedMax))
+    : 6;
 
   const game = new GameSession(
     gameName,

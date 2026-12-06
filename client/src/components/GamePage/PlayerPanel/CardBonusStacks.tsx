@@ -81,7 +81,7 @@ export const CardBonusStacks = ({
                   >
                     {/* Card Artwork Image: explicitly rounded and clipped */}
                     <img
-                      src={`/assets/cards/level${details.tier}/${details.id}.jpg`}
+                      src={`/assets/cards/level${details.tier}/${details.imageId || details.id}.jpg`}
                       alt=""
                       className="absolute inset-0 w-full h-full object-cover rounded-[7px] pointer-events-none select-none"
                       style={{

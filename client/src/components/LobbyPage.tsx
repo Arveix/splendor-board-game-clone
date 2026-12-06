@@ -105,7 +105,7 @@ export default function LobbyPage({
   useEffect(() => {
     if (game && !hasUserCustomized) {
       const pCount = game.players.length;
-      const defaultGems = pCount === 2 ? 4 : pCount === 3 ? 5 : pCount === 4 ? 7 : 9;
+      const defaultGems = pCount === 2 ? 4 : pCount === 3 ? 5 : pCount === 4 ? 7 : pCount === 5 ? 9 : 11;
       const defaultNobles = Math.min(10, pCount + 1);
       const timer = setTimeout(() => {
         setGemTokens(defaultGems);
@@ -226,7 +226,7 @@ export default function LobbyPage({
   }, [game, currentUsername, onLeaveGame]);
 
   const playersList = game?.players || [];
-  const maxPlayers = game?.maxPlayers || 5;
+  const maxPlayers = game?.maxPlayers || 6;
   const canStart = playersList.length >= 2;
   const isHost = Boolean(game && currentUsername && game.hostUsername === currentUsername);
 
@@ -405,7 +405,7 @@ export default function LobbyPage({
                 {/* Gem Tokens per Color */}
                 <div className="flex flex-col gap-1">
                   <label className="text-sm text-[#B9AE96] font-medium font-garamond pl-[calc(0.75rem+1px)]">
-                    Gem Tokens (max 9)
+                    Gem Tokens (max 11)
                   </label>
                   <select
                     value={gemTokens}
@@ -415,7 +415,7 @@ export default function LobbyPage({
                     }}
                     className="input-select-brass"
                   >
-                    {[4, 5, 6, 7, 8, 9].map((num) => (
+                    {[4, 5, 6, 7, 8, 9, 10, 11].map((num) => (
                       <option key={num} value={num}>
                         {num} tokens each
                       </option>

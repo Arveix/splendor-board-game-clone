@@ -9,6 +9,7 @@ const jsonPath = path.join(__dirname, 'splendor_cards.json');
 
 export interface CardDefinition {
   id: string;
+  imageId?: string;
   bonus: GemType;
   points: number;
   cost: GemCost;
@@ -37,6 +38,12 @@ for (const tierStr of ['1', '2', '3'] as const) {
 export const nobleMap = new Map<string, NobleDefinition>(
   ((rawData.noble_tiles as NobleDefinition[]) || []).map((noble) => [noble.id, noble])
 );
+
+export const baseCardIdsByTier: { tier1: string[]; tier2: string[]; tier3: string[] } = {
+  tier1: (rawData.development_cards['1'] || []).filter((c: { imageId?: string }) => !c.imageId).map((c: { id: string }) => c.id),
+  tier2: (rawData.development_cards['2'] || []).filter((c: { imageId?: string }) => !c.imageId).map((c: { id: string }) => c.id),
+  tier3: (rawData.development_cards['3'] || []).filter((c: { imageId?: string }) => !c.imageId).map((c: { id: string }) => c.id),
+};
 
 export const cardIdsByTier: { tier1: string[]; tier2: string[]; tier3: string[] } = {
   tier1: (rawData.development_cards['1'] || []).map((c: { id: string }) => c.id),

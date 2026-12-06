@@ -481,6 +481,266 @@
      "emerald": 4
     },
     "bonus": "diamond"
+   },
+   {
+    "id": "DC-BLK-19",
+    "imageId": "DC-BLK-01",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 1,
+     "ruby": 1,
+     "sapphire": 1,
+     "emerald": 1
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLK-20",
+    "imageId": "DC-BLK-02",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 2,
+     "emerald": 1
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLK-21",
+    "imageId": "DC-BLK-03",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 2,
+     "sapphire": 0,
+     "emerald": 2
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLK-22",
+    "imageId": "DC-BLK-04",
+    "points": 1,
+    "cost": {
+     "onyx": 0,
+     "diamond": 4,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLU-19",
+    "imageId": "DC-BLU-01",
+    "points": 0,
+    "cost": {
+     "onyx": 1,
+     "diamond": 1,
+     "ruby": 1,
+     "sapphire": 0,
+     "emerald": 1
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-BLU-20",
+    "imageId": "DC-BLU-02",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 1,
+     "sapphire": 0,
+     "emerald": 2
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-BLU-21",
+    "imageId": "DC-BLU-03",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 2,
+     "ruby": 2,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-BLU-22",
+    "imageId": "DC-BLU-04",
+    "points": 1,
+    "cost": {
+     "onyx": 4,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-GRN-19",
+    "imageId": "DC-GRN-01",
+    "points": 0,
+    "cost": {
+     "onyx": 1,
+     "diamond": 1,
+     "ruby": 1,
+     "sapphire": 1,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-GRN-20",
+    "imageId": "DC-GRN-02",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 1,
+     "ruby": 2,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-GRN-21",
+    "imageId": "DC-GRN-03",
+    "points": 0,
+    "cost": {
+     "onyx": 2,
+     "diamond": 2,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-GRN-22",
+    "imageId": "DC-GRN-04",
+    "points": 1,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 4,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-RED-19",
+    "imageId": "DC-RED-01",
+    "points": 0,
+    "cost": {
+     "onyx": 1,
+     "diamond": 1,
+     "ruby": 0,
+     "sapphire": 1,
+     "emerald": 1
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-RED-20",
+    "imageId": "DC-RED-02",
+    "points": 0,
+    "cost": {
+     "onyx": 1,
+     "diamond": 2,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-RED-21",
+    "imageId": "DC-RED-03",
+    "points": 0,
+    "cost": {
+     "onyx": 2,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 2,
+     "emerald": 0
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-RED-22",
+    "imageId": "DC-RED-04",
+    "points": 1,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 4
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-WHT-19",
+    "imageId": "DC-WHT-01",
+    "points": 0,
+    "cost": {
+     "onyx": 1,
+     "diamond": 0,
+     "ruby": 1,
+     "sapphire": 1,
+     "emerald": 1
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-WHT-20",
+    "imageId": "DC-WHT-02",
+    "points": 0,
+    "cost": {
+     "onyx": 2,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 1,
+     "emerald": 0
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-WHT-21",
+    "imageId": "DC-WHT-03",
+    "points": 0,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 2,
+     "emerald": 2
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-WHT-22",
+    "imageId": "DC-WHT-04",
+    "points": 1,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 4,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "diamond"
    }
   ],
   "2": [
@@ -843,6 +1103,201 @@
      "emerald": 0
     },
     "bonus": "diamond"
+   },
+   {
+    "id": "DC-BLK-23",
+    "imageId": "DC-BLK-09",
+    "points": 1,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 2,
+     "sapphire": 3,
+     "emerald": 2
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLK-24",
+    "imageId": "DC-BLK-10",
+    "points": 2,
+    "cost": {
+     "onyx": 0,
+     "diamond": 1,
+     "ruby": 0,
+     "sapphire": 4,
+     "emerald": 2
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLK-25",
+    "imageId": "DC-BLK-11",
+    "points": 3,
+    "cost": {
+     "onyx": 6,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLU-23",
+    "imageId": "DC-BLU-09",
+    "points": 1,
+    "cost": {
+     "onyx": 0,
+     "diamond": 2,
+     "ruby": 2,
+     "sapphire": 0,
+     "emerald": 3
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-BLU-24",
+    "imageId": "DC-BLU-10",
+    "points": 2,
+    "cost": {
+     "onyx": 1,
+     "diamond": 0,
+     "ruby": 2,
+     "sapphire": 0,
+     "emerald": 4
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-BLU-25",
+    "imageId": "DC-BLU-11",
+    "points": 3,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 6,
+     "emerald": 0
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-GRN-23",
+    "imageId": "DC-GRN-09",
+    "points": 1,
+    "cost": {
+     "onyx": 2,
+     "diamond": 2,
+     "ruby": 3,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-GRN-24",
+    "imageId": "DC-GRN-10",
+    "points": 2,
+    "cost": {
+     "onyx": 0,
+     "diamond": 2,
+     "ruby": 4,
+     "sapphire": 1,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-GRN-25",
+    "imageId": "DC-GRN-11",
+    "points": 3,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 6
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-RED-23",
+    "imageId": "DC-RED-09",
+    "points": 1,
+    "cost": {
+     "onyx": 2,
+     "diamond": 3,
+     "ruby": 0,
+     "sapphire": 2,
+     "emerald": 0
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-RED-24",
+    "imageId": "DC-RED-10",
+    "points": 2,
+    "cost": {
+     "onyx": 2,
+     "diamond": 4,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 1
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-RED-25",
+    "imageId": "DC-RED-11",
+    "points": 3,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 6,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-WHT-23",
+    "imageId": "DC-WHT-09",
+    "points": 1,
+    "cost": {
+     "onyx": 3,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 2,
+     "emerald": 2
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-WHT-24",
+    "imageId": "DC-WHT-10",
+    "points": 2,
+    "cost": {
+     "onyx": 4,
+     "diamond": 0,
+     "ruby": 1,
+     "sapphire": 2,
+     "emerald": 0
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-WHT-25",
+    "imageId": "DC-WHT-11",
+    "points": 3,
+    "cost": {
+     "onyx": 0,
+     "diamond": 6,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "diamond"
    }
   ],
   "3": [
@@ -1081,6 +1536,136 @@
      "onyx": 7,
      "diamond": 3,
      "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-BLK-26",
+    "imageId": "DC-BLK-15",
+    "points": 3,
+    "cost": {
+     "onyx": 0,
+     "diamond": 3,
+     "ruby": 3,
+     "sapphire": 5,
+     "emerald": 3
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLK-27",
+    "imageId": "DC-BLK-16",
+    "points": 4,
+    "cost": {
+     "onyx": 0,
+     "diamond": 7,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "onyx"
+   },
+   {
+    "id": "DC-BLU-26",
+    "imageId": "DC-BLU-15",
+    "points": 3,
+    "cost": {
+     "onyx": 3,
+     "diamond": 3,
+     "ruby": 3,
+     "sapphire": 0,
+     "emerald": 5
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-BLU-27",
+    "imageId": "DC-BLU-16",
+    "points": 4,
+    "cost": {
+     "onyx": 7,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 0
+    },
+    "bonus": "sapphire"
+   },
+   {
+    "id": "DC-GRN-26",
+    "imageId": "DC-GRN-15",
+    "points": 3,
+    "cost": {
+     "onyx": 3,
+     "diamond": 3,
+     "ruby": 5,
+     "sapphire": 3,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-GRN-27",
+    "imageId": "DC-GRN-16",
+    "points": 4,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 7,
+     "emerald": 0
+    },
+    "bonus": "emerald"
+   },
+   {
+    "id": "DC-RED-26",
+    "imageId": "DC-RED-15",
+    "points": 3,
+    "cost": {
+     "onyx": 3,
+     "diamond": 5,
+     "ruby": 0,
+     "sapphire": 3,
+     "emerald": 3
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-RED-27",
+    "imageId": "DC-RED-16",
+    "points": 4,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 0,
+     "sapphire": 0,
+     "emerald": 7
+    },
+    "bonus": "ruby"
+   },
+   {
+    "id": "DC-WHT-26",
+    "imageId": "DC-WHT-15",
+    "points": 3,
+    "cost": {
+     "onyx": 5,
+     "diamond": 0,
+     "ruby": 3,
+     "sapphire": 3,
+     "emerald": 3
+    },
+    "bonus": "diamond"
+   },
+   {
+    "id": "DC-WHT-27",
+    "imageId": "DC-WHT-16",
+    "points": 4,
+    "cost": {
+     "onyx": 0,
+     "diamond": 0,
+     "ruby": 7,
      "sapphire": 0,
      "emerald": 0
     },

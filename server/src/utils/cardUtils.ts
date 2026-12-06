@@ -1,4 +1,5 @@
 import {
+  baseCardIdsByTier,
   cardBonusMap,
   cardDetailsMap,
   cardIdsByTier,
@@ -70,11 +71,12 @@ export function getCardDetails(cardId: string): CardDefinition | undefined {
   return cardDetailsMap.get(cardId);
 }
 
-export function getAllCardIdsByTier(): { tier1: string[]; tier2: string[]; tier3: string[] } {
+export function getAllCardIdsByTier(includeExtraCards = false): { tier1: string[]; tier2: string[]; tier3: string[] } {
+  const source = includeExtraCards ? cardIdsByTier : baseCardIdsByTier;
   return {
-    tier1: [...cardIdsByTier.tier1],
-    tier2: [...cardIdsByTier.tier2],
-    tier3: [...cardIdsByTier.tier3],
+    tier1: [...source.tier1],
+    tier2: [...source.tier2],
+    tier3: [...source.tier3],
   };
 }
 

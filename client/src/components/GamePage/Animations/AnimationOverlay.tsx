@@ -118,7 +118,7 @@ const AnimatedFlyingCard = ({ item }: { item: CardAnimationPayload }) => {
           style={{ clipPath: 'inset(0 round 6px)' }}
         >
           <img
-            src={`/assets/cards/level${cardDetails.tier}/${cardDetails.id}.jpg`}
+            src={`/assets/cards/level${cardDetails.tier}/${cardDetails.imageId || cardDetails.id}.jpg`}
             alt=""
             className="absolute inset-0 w-full h-full object-cover rounded-[6px] pointer-events-none select-none"
             style={{ borderRadius: '6px', clipPath: 'inset(0 round 6px)' }}

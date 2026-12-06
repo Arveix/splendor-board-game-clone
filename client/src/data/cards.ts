@@ -3,6 +3,7 @@ import type { GemType, GemCost } from '../types';
 
 export interface CardDefinition {
   id: string;
+  imageId?: string;
   bonus: GemType;
   points: number;
   cost: GemCost;
