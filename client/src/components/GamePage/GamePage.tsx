@@ -249,26 +249,43 @@ export const GamePage = ({
       let targetWidth = toRect.width;
       let targetHeight = toRect.height;
 
-      // If target element is wider than standard card proportions (e.g. multi-column tray or player panel),
-      // clamp width so the flying card maintains correct single-card dimensions
-      if (targetHeight > 0 && (targetWidth > targetHeight || targetWidth / targetHeight > 0.85)) {
-        targetWidth = Math.min(110, targetHeight * CARD_ASPECT);
-      } else if (targetWidth > 0 && targetHeight === 0) {
+      const isPlayerPanel =
+        toEl.hasAttribute('data-player-panel') || toEl.hasAttribute('data-current-user-panel');
+
+      if (isPlayerPanel) {
+        // Use a regular table card width as baseline so the showcased card looks like a regular card, slightly enlarged
+        const tableCardEl = document.querySelector('[data-card-slot] [data-card-id]');
+        const regularCardWidth = tableCardEl
+          ? tableCardEl.getBoundingClientRect().width
+          : fromRect.width > 0
+            ? fromRect.width
+            : 110;
+
+        const maxPanelCardWidth = toRect.width > 0 ? Math.max(72, toRect.width * 0.52) : 145;
+        targetWidth = Math.min(regularCardWidth * 1.15, maxPanelCardWidth, 145);
         targetHeight = targetWidth / CARD_ASPECT;
-      }
-      if (targetWidth <= 0 || targetHeight <= 0) {
-        targetWidth = fromRect.width || 120;
-        targetHeight = fromRect.height || 166;
+      } else {
+        // If target element is wider than standard card proportions, clamp width so the flying card maintains single-card dimensions
+        if (targetHeight > 0 && (targetWidth > targetHeight || targetWidth / targetHeight > 0.85)) {
+          targetWidth = Math.min(110, targetHeight * CARD_ASPECT);
+          targetHeight = targetWidth / CARD_ASPECT;
+        } else if (targetWidth > 0 && targetHeight === 0) {
+          targetHeight = targetWidth / CARD_ASPECT;
+        }
+        if (targetWidth <= 0 || targetHeight <= 0) {
+          targetWidth = fromRect.width || 120;
+          targetHeight = fromRect.height || 166;
+        }
       }
 
       // If flying to a player panel, center the card within the panel so it displays prominently
       let toX = toRect.left;
       let toY = toRect.top;
-      if (toEl.hasAttribute('data-player-panel') || toEl.hasAttribute('data-current-user-panel')) {
+      if (isPlayerPanel) {
         toX = toRect.left + Math.max(0, (toRect.width - targetWidth) / 2);
         toY = toRect.top + Math.max(0, (toRect.height - targetHeight) / 2);
         if (toEl.hasAttribute('data-current-user-panel')) {
-          toY = toRect.top + Math.min(220, Math.max(60, (toRect.height - targetHeight) / 2));
+          toY = toRect.top + Math.min(220, Math.max(40, (toRect.height - targetHeight) / 2));
         }
       }
 
