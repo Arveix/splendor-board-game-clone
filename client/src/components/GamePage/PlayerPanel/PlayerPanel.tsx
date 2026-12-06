@@ -165,7 +165,7 @@ export const PlayerPanel = ({
             </div>
             {isActive && (
               <span className="px-2 py-0.5 rounded-full bg-[#B8923A]/20 border border-[#F3D679]/65 text-[#F3D679] text-[10px] font-cinzel font-bold uppercase tracking-wider shrink-0 animate-pulse">
-                Your Turn
+                Their Turn
               </span>
             )}
           </div>
